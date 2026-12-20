@@ -3,7 +3,10 @@
 #include <imgui-SFML.h>
 #include <iostream>
 #include <exception>
-#include <algorithm> 
+#include <algorithm>
+#include <cstdio>
+#include <stdexcept>
+#include "RobotoMedium.hpp"
 
 #include "EnvironmentManager.hpp"
 #include "MapRenderer.hpp"
@@ -31,9 +34,12 @@ void runApplication()
     }
 
     ImGuiIO& io = ImGui::GetIO();
-    io.Fonts->Clear(); 
-    io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\arial.ttf", 18.0f, nullptr, io.Fonts->GetGlyphRangesCyrillic());
-   (void)ImGui::SFML::UpdateFontTexture();
+    io.Fonts->Clear();
+    ImFontConfig fontConfig;
+    fontConfig.FontDataOwnedByAtlas = false;
+    io.Fonts->AddFontFromMemoryTTF(robotoMedium, sizeof(robotoMedium), 18.0f,
+                                   &fontConfig, io.Fonts->GetGlyphRangesCyrillic());
+    (void)ImGui::SFML::UpdateFontTexture();
 
     //Базовые переменные
     sf::Clock deltaClock;

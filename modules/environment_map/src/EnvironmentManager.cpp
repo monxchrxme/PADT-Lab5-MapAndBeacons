@@ -1,6 +1,6 @@
-#include "../include/EnvironmentManager.hpp"
-#include "../../../core/include/exceptions/EnvironmentExceptions.hpp"
-#include "../../../core/include/physics/RadioPhysics.hpp"
+#include "EnvironmentManager.hpp"
+#include "exceptions/EnvironmentExceptions.hpp"
+#include "physics/RadioPhysics.hpp"
 #include <cmath>
 #include <cstdint>
 #include <cstdio> 

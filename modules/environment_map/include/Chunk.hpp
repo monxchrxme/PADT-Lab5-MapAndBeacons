@@ -1,5 +1,5 @@
 #pragma once
-#include "../../../core/include/Structures.hpp" 
+#include "Structures.hpp"
 
 struct Tile {
     TileType type = TileType::EMPTY;

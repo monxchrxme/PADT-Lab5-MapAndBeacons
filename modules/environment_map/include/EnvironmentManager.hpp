@@ -1,7 +1,7 @@
 #pragma once
-#include "../../../core/include/Structures.hpp"
-#include "../../../external/sequence/src/sequences/mutable_array_sequence.hpp"
-#include "../../../core/include/IEnvironment.hpp"
+#include "Structures.hpp"
+#include "sequences/mutable_array_sequence.hpp"
+#include "IEnvironment.hpp"
 #include "Chunk.hpp"
 
 struct MapBounds 

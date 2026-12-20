@@ -1,6 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
-#include "../../modules/environment_map/include/EnvironmentManager.hpp"
+#include "EnvironmentManager.hpp"
 
 class MapRenderer {
 public:

@@ -1,29 +1,62 @@
 # Полиморфные абстрактные типы данных (Лабораторная работа №5 - MapAndBeacons)
 
-
-
 ## Сборка и запуск
 
-Компилятор C++23 (MSVC, GCC 10+, Clang 12+)
+Нужны Git, CMake 3.20 или новее и компилятор с поддержкой C++23. На macOS установите инструменты командной строки Xcode, на Windows — Visual Studio с компонентом «Разработка классических приложений на C++», на Linux — GCC или Clang.
 
-### 1. Конфигурация и сборка проекта
+При первой конфигурации нужен доступ к GitHub. CMake через FetchContent загрузит [последовательности из Lab2](https://github.com/monxchrxme/PADT-Lab2-Sequences), а для графического приложения — SFML, Dear ImGui и ImGui-SFML. Для тестов автоматически загрузится GoogleTest. На Debian и Ubuntu для графики дополнительно нужны системные библиотеки.
 
 ```bash
-# Клонирование репозитория
+sudo apt install libx11-dev libxrandr-dev libxcursor-dev libudev-dev libgl1-mesa-dev libfreetype-dev pkg-config
+```
+
+### Сборка из чистого клона
+
+Если репозиторий уже есть, перейдите в его корень и начните с команды `cmake -S`. После смены ОС или компилятора используйте новый каталог сборки.
+
+```bash
 git clone https://github.com/monxchrxme/PADT-Lab5-MapAndBeacons.git
-cd MapAndBeacons
-
-# Конфигурация (выполняется единожды или при изменении CMakeLists.txt)
-cmake -B build -DCMAKE_BUILD_TYPE=Release          
-# Компиляция проекта     
-cmake --build build --config Release     
+cd PADT-Lab5-MapAndBeacons
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --parallel
 ```
 
-### 2. Запуск приложения
+Запускайте приложение из каталога, где хотите хранить сохранение мира `world_save.bin` и настройки окон `imgui.ini`. При создании нового мира прежнее сохранение в этом каталоге удаляется.
+
+| Генератор CMake | Команда запуска из корня проекта |
+| --- | --- |
+| Makefiles или Ninja на macOS и Linux | `./build/app/GeoLocationApp` |
+| Xcode на macOS | `./build/app/Release/GeoLocationApp` |
+| Visual Studio на Windows | `.\build\app\Release\GeoLocationApp.exe` |
+| Ninja на Windows | `.\build\app\GeoLocationApp.exe` |
+
+Шрифт Roboto Medium с кириллицей встраивается в приложение из исходников Dear ImGui. При распространении бинарного файла приложите [лицензию шрифта Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt).
+
+### Тесты
 
 ```bash
-./build/app/Release/GeoLocationApp.exe  
+ctest --test-dir build -C Release --output-on-failure
 ```
+
+Чтобы проверить генерацию карты и определение координат без графических зависимостей, укажите `-DPADT_BUILD_GUI=OFF` при конфигурации. Чтобы исключить тесты и загрузку GoogleTest, укажите `-DBUILD_TESTING=OFF`.
+
+### Подключение как библиотеки
+
+В CMake-проекте с поддержкой C++23 добавьте следующий фрагмент после объявления цели `my_app`.
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(padt_lab5
+    GIT_REPOSITORY https://github.com/monxchrxme/PADT-Lab5-MapAndBeacons.git
+    GIT_TAG main
+)
+FetchContent_MakeAvailable(padt_lab5)
+target_link_libraries(my_app PRIVATE PADT::EnvironmentMap PADT::NavigationBeacons)
+```
+
+Можно подключить только один из двух модулей. Заголовки `EnvironmentManager.hpp` и `Navigator.hpp` доступны через соответствующие цели. Lab2 подключается автоматически. Вложенная сборка исключает приложение, графику и тесты.
+
+Для воспроизводимой сборки замените `main` полным хешем коммита Lab5. Чтобы использовать локальную Lab2, укажите при конфигурации `-DFETCHCONTENT_SOURCE_DIR_PADT_LAB2=/путь/к/Lab2` с абсолютным путём к корню её репозитория.
 
 ## Структура проекта
 
@@ -40,17 +73,13 @@ cmake --build build --config Release
 │   │   ├── physics/                      # Физика радиоволн и обработка сигналов
 │   │   │   ├── RadioPhysics.hpp
 │   │   │   └── SignalProcessor.hpp
-│   │   ├── IEnvironment.hpp              # Интерфейсы карты 
-│   │   ├── INavigator.hpp                # Интерфейсы навигатора 
+│   │   ├── IEnvironment.hpp              # Интерфейсы карты
+│   │   ├── INavigator.hpp                # Интерфейсы навигатора
 │   │   ├── MathUtils.hpp                 # Вспомогательные математические функции
 │   │   └── Structures.hpp                # Общие структуры данных
 │   └── CMakeLists.txt
-├── external/                             # Внешние зависимости и библиотеки
-│   ├── googletest/
-│   ├── imgui/
-│   ├── imgui_sfml/
-│   ├── sequence/
-│   └── sfml/
+├── cmake/
+│   └── Gui.cmake                         # Загрузка графических библиотек
 ├── modules/                              # Основные функциональные модули
 │   ├── environment_map/                  # Модуль карты окружения
 │   │   ├── include/
@@ -58,7 +87,6 @@ cmake --build build --config Release
 │   │   │   └── EnvironmentManager.hpp
 │   │   ├── src/
 │   │   │   ├── Chunk.cpp
-│   │   │   ├── dummy_map.cpp
 │   │   │   └── EnvironmentManager.cpp
 │   │   └── CMakeLists.txt
 │   └── navigation_beacons/               # Модуль навигационных маяков
@@ -81,11 +109,9 @@ cmake --build build --config Release
 │       └── CMakeLists.txt
 ├── tests/                                # Юнит-тесты проекта
 │   ├── beacons_tests/
-│   │   ├── test_navigation.cpp
-│   │   └── test_trilateration.cpp        
+│   │   └── test_navigation.cpp
 │   ├── map_tests/
-│   │   ├── test_generation.cpp           
-│   │   └── test_raycasting.cpp           
+│   │   └── test_generation.cpp
 │   └── CMakeLists.txt
 ├── ui/                                   # Графический интерфейс пользователя
 │   ├── include/
@@ -97,11 +123,9 @@ cmake --build build --config Release
 │   └── CMakeLists.txt
 ├── .gitignore
 ├── CMakeLists.txt                        # Корневой файл сборки CMake
-├── imgui.ini                             # Конфигурация окон ImGui
-├── RadioWaves.md                         # Отчет по радиоволнам и маякам 
+├── RadioWaves.md                         # Отчет по радиоволнам и маякам
 ├── Map.md                                # Отчет по карте
-├── README.md                             # Документация проекта
-└── world_save.bin                        # Файл сохранения состояния мира
+└── README.md                             # Документация проекта
 ```
 
 ![Simulation Settings Window](images/Simulation_settings_windows.png)

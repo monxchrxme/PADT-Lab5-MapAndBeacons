@@ -1,4 +1,4 @@
-#include "../include/MapRenderer.hpp"
+#include "MapRenderer.hpp"
 #include <algorithm>
 #include <cmath>
 

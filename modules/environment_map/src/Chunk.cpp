@@ -1,5 +1,5 @@
-#include "../include/Chunk.hpp"
-#include "../../../core/include/exceptions/EnvironmentExceptions.hpp"
+#include "Chunk.hpp"
+#include "exceptions/EnvironmentExceptions.hpp"
 #include <utility>
 
 Chunk::Chunk(int x, int y) : chunkX(x), chunkY(y) {
